@@ -10,6 +10,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import AssetsPage from "./pages/AssetsPage";
+import AssetDetailPage from "./pages/AssetDetailPage";
 
 import "./App.css";
 
@@ -24,6 +25,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route index element={<DashboardPage />} />
             <Route path="/assets" element={<AssetsPage />} />
+            <Route path="/assets/:assetId" element={<AssetDetailPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
