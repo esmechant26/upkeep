@@ -379,3 +379,150 @@ textarea {
   font-size: 0.75rem;
   color: #666;
 }
+
+.button-link {
+  display: inline-block;
+  background: #222;
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.button-link:hover {
+  background: #444;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.stat-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.stat-value {
+  font-size: 1.9rem;
+  font-weight: 600;
+  margin: 0.75rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-description {
+  margin: 0;
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.stat-warning .stat-value {
+  color: #a32626;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.5rem;
+}
+
+.dashboard-panel {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard-panel h2 {
+  font-size: 1.1rem;
+  margin-top: 0;
+}
+
+.dashboard-panel-header h2 {
+  margin: 0;
+}
+
+.task-count {
+  color: #666;
+  font-size: 0.85rem;
+}
+
+.dashboard-task-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.dashboard-task-list li + li {
+  border-top: 1px solid #eee;
+}
+
+.dashboard-task {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  text-decoration: none;
+}
+
+.dashboard-task:hover h3 {
+  text-decoration: underline;
+}
+
+.dashboard-task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-task-info h3 {
+  font-size: 0.95rem;
+  margin: 0 0 0.35rem;
+}
+
+.dashboard-task-info p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.dashboard-task-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.overdue-date {
+  color: #a32626;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .dashboard-task {
+    gap: 0.5rem;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+  }
+}
