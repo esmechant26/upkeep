@@ -54,3 +54,42 @@ def get_asset(asset_id):
         return error_response("Asset not found.", 404)
 
     return asset.to_dict(), 200
+
+@assets_bp.patch("/<int:asset_id>")
+@login_required
+def update_asset(asset_id):
+    asset = get_owned_asset(asset_id)
+
+    if asset is None:
+        return error_response("Asset not found.", 404)
+
+    data = get_json_body()
+
+    try:
+        fields = validate_asset(data, partial=True)
+    except ValueError as error:
+        return error_response(str(error))
+
+    if not fields:
+        return error_response("No valid fields provided.")
+
+    for field, value in fields.items():
+        setattr(asset, field, value)
+
+    db.session.commit()
+
+    return asset.to_dict(), 200
+
+
+@assets_bp.delete("/<int:asset_id>")
+@login_required
+def delete_asset(asset_id):
+    asset = get_owned_asset(asset_id)
+
+    if asset is None:
+        return error_response("Asset not found.", 404)
+
+    db.session.delete(asset)
+    db.session.commit()
+
+    return "", 204
