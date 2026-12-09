@@ -104,8 +104,9 @@ export const maintenanceApi = {
     request(`/maintenance/${id}`, {
       method: "DELETE",
     }),
-};
 
-export const healthApi = {
-  check: () => request("/health"),
+  generateRecommendations: (assetId) =>
+    request(`/assets/${assetId}/recommendations`, {
+      method: "POST",
+    }),
 };

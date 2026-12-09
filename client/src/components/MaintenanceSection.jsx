@@ -1,7 +1,5 @@
 import { useState } from "react";
-
 import { useMaintenance } from "../hooks/useMaintenance";
-
 import MaintenanceForm from "./MaintenanceForm";
 import MaintenanceCard from "./MaintenanceCard";
 import Loading from "./Loading";
@@ -11,8 +9,12 @@ import EmptyState from "./EmptyState";
 export default function MaintenanceSection({ assetId }) {
   const [showForm, setShowForm] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
+  const [generationMessage, setGenerationMessage] = useState(null);
 
-  const { records, loading, error, saving, actionError, clearError, refresh, createRecord, updateRecord, deleteRecord } = useMaintenance(assetId);
+  const { records, loading, error, saving, actionError, clearError, refresh, createRecord, updateRecord, deleteRecord, generating, generationError, clearGenerationError, generateRecommendations } =
+    useMaintenance(assetId);
+
+  const busy = saving || generating;
 
   const pending = records.filter((record) => record.status === "pending");
 
@@ -74,12 +76,30 @@ export default function MaintenanceSection({ assetId }) {
   async function handleDelete(record) {
     const confirmed = window.confirm(`Remove "${record.title}"? This cannot be undone.`);
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
       await deleteRecord(record.id);
+    } catch {
+      // Error is handled by useAsync.
+    }
+  }
+
+  async function handleGenerate() {
+    clearGenerationError();
+    setGenerationMessage(null);
+
+    try {
+      const recommendations = await generateRecommendations();
+
+      if (recommendations.length === 0) {
+        setGenerationMessage("No additional recommendations were found.");
+      } else {
+        const count = recommendations.length;
+        const label = count === 1 ? "recommendation" : "recommendations";
+
+        setGenerationMessage(`${count} new ${label} generated. Review them below.`);
+      }
     } catch {
       // Error is handled by useAsync.
     }
@@ -90,15 +110,46 @@ export default function MaintenanceSection({ assetId }) {
       <div className="page-header">
         <div>
           <h2>Maintenance</h2>
+
           <p className="muted">Manage scheduled tasks and maintenance history.</p>
         </div>
 
         {!showForm && (
-          <button onClick={openCreateForm} disabled={loading || Boolean(error) || saving}>
-            Add maintenance
-          </button>
+          <div className="button-group">
+            <button className="button-secondary" onClick={openCreateForm} disabled={loading || Boolean(error) || busy}>
+              Add maintenance
+            </button>
+
+            <button onClick={handleGenerate} disabled={loading || Boolean(error) || busy} aria-busy={generating}>
+              {generating ? "Generating recommendations..." : "Generate AI recommendations"}
+            </button>
+          </div>
         )}
       </div>
+
+      <div className="ai-notice">
+        <p>AI recommendations use your asset details, usage, and existing maintenance information. Review all suggestions before approving them. Follow the manufacturer's maintenance guidance.</p>
+      </div>
+
+      {generating && (
+        <div className="generation-status" role="status">
+          <span className="loading-spinner" aria-hidden="true" />
+
+          <div>
+            <strong>Generating recommendations</strong>
+
+            <p>Analyzing your asset and existing maintenance. This may take a moment.</p>
+          </div>
+        </div>
+      )}
+
+      <ErrorMessage message={generationError} />
+
+      {generationMessage && !generating && (
+        <p className="generation-message" role="status">
+          {generationMessage}
+        </p>
+      )}
 
       {showForm && (
         <section className="form-panel">
@@ -113,13 +164,16 @@ export default function MaintenanceSection({ assetId }) {
       {error && (
         <div>
           <ErrorMessage message={error} />
+
           <button onClick={refresh}>Retry</button>
         </div>
       )}
 
       {!showForm && <ErrorMessage message={actionError} />}
 
-      {!loading && !error && records.length === 0 && <EmptyState title="No maintenance records" message="Add your first maintenance task to start tracking this asset." />}
+      {!loading && !error && records.length === 0 && (
+        <EmptyState title="No maintenance records" message="Add a maintenance task manually or generate personalized AI recommendations to get started." />
+      )}
 
       {!loading &&
         !error &&
@@ -141,7 +195,7 @@ export default function MaintenanceSection({ assetId }) {
                       onReopen={(record) => changeStatus(record, "scheduled")}
                       onApprove={(record) => changeStatus(record, "scheduled")}
                       onDelete={handleDelete}
-                      saving={saving || showForm}
+                      saving={busy || showForm}
                     />
                   ))}
                 </div>

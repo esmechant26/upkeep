@@ -1,5 +1,4 @@
 import { useCallback } from "react";
-
 import { maintenanceApi } from "../services/api";
 import { useResource } from "./useResource";
 import { useAsync } from "./useAsync";
@@ -10,6 +9,8 @@ export function useMaintenance(assetId) {
   const { data, setData, loading, error, refresh } = useResource(fetchMaintenance);
 
   const { execute, loading: saving, error: actionError, clearError } = useAsync();
+
+  const { execute: executeGeneration, loading: generating, error: generationError, clearError: clearGenerationError } = useAsync();
 
   async function createRecord(values) {
     const record = await execute(() => maintenanceApi.create(assetId, values));
@@ -33,6 +34,14 @@ export function useMaintenance(assetId) {
     setData((previous) => (previous ?? []).filter((record) => record.id !== recordId));
   }
 
+  async function generateRecommendations() {
+    const recommendations = await executeGeneration(() => maintenanceApi.generateRecommendations(assetId));
+
+    setData((previous) => [...recommendations, ...(previous ?? [])]);
+
+    return recommendations;
+  }
+
   return {
     records: data ?? [],
     loading,
@@ -44,5 +53,9 @@ export function useMaintenance(assetId) {
     createRecord,
     updateRecord,
     deleteRecord,
+    generating,
+    generationError,
+    clearGenerationError,
+    generateRecommendations,
   };
 }
