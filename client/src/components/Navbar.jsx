@@ -1,17 +1,19 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { LayoutDashboard, Boxes, LogOut, CircleUserRound } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
 import { useAsync } from "../hooks/useAsync";
+import Brand from "./Brand";
 import ErrorMessage from "./ErrorMessage";
 
 export default function Navbar() {
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { execute, loading, error } = useAsync();
   const navigate = useNavigate();
 
   async function handleLogout() {
     try {
-      await execute(logout);
+      await execute(() => logout());
       navigate("/login", { replace: true });
     } catch {
       // Error is handled by useAsync.
@@ -20,28 +22,36 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <Link className="brand" to="/">
-        Upkeep
-      </Link>
+      <Brand />
 
       <nav aria-label="Main navigation">
         {isAuthenticated ? (
           <>
             <NavLink to="/" end>
+              <LayoutDashboard size={17} aria-hidden="true" />
               Dashboard
             </NavLink>
-            <NavLink to="/assets">Assets</NavLink>
 
-            <span>{user.username}</span>
+            <NavLink to="/assets">
+              <Boxes size={17} aria-hidden="true" />
+              Assets
+            </NavLink>
 
-            <button onClick={handleLogout} disabled={loading}>
+            <span className="nav-user">
+              <CircleUserRound size={18} aria-hidden="true" />
+              {user?.username}
+            </span>
+
+            <button type="button" onClick={handleLogout} disabled={loading}>
+              <LogOut size={16} aria-hidden="true" />
+
               {loading ? "Logging out..." : "Log out"}
             </button>
           </>
         ) : (
           <>
-            <NavLink to="/login">Log in</NavLink>
-            <NavLink to="/register">Register</NavLink>
+            <Link to="/login">Log in</Link>
+            <Link to="/register">Register</Link>
           </>
         )}
       </nav>
