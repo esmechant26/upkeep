@@ -283,3 +283,99 @@ textarea {
   white-space: pre-wrap;
   line-height: 1.6;
 }
+
+.maintenance-section {
+  margin-top: 3rem;
+}
+
+.maintenance-section .page-header h2 {
+  margin: 0;
+}
+
+.maintenance-group {
+  margin-top: 2rem;
+}
+
+.maintenance-group > h3 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.maintenance-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.maintenance-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.maintenance-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.maintenance-card-header h3 {
+  margin: 0;
+}
+
+.maintenance-description {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.maintenance-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.maintenance-meta dt {
+  font-size: 0.8rem;
+  color: #666;
+  margin-bottom: 0.35rem;
+}
+
+.maintenance-meta dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.status-label {
+  display: inline-block;
+  padding: 0.35rem 0.65rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-pending {
+  background: #f5ead5;
+  color: #805a16;
+}
+
+.status-scheduled {
+  background: #e5edf5;
+  color: #315778;
+}
+
+.status-completed {
+  background: #e4efe5;
+  color: #35663b;
+}
+
+.source-label {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: #666;
+}

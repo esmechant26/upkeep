@@ -5,6 +5,7 @@ import { useAsset } from "../hooks/useAsset";
 
 import AssetDetails from "../components/AssetDetails";
 import AssetForm from "../components/AssetForm";
+import MaintenanceSection from "../components/MaintenanceSection";
 import Loading from "../components/Loading";
 import ErrorMessage from "../components/ErrorMessage";
 
@@ -104,6 +105,8 @@ function AssetDetailContent({ assetId }) {
           <AssetDetails asset={asset} />
         </>
       )}
+
+      <MaintenanceSection assetId={asset.id} />
     </section>
   );
 }
