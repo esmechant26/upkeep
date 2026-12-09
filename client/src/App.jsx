@@ -1,37 +1,34 @@
-import { useState } from "react";
+import { Routes, Route } from "react-router-dom";
 
-import { healthApi } from "./services/api";
-import { useAsync } from "./hooks/useAsync";
+import { AuthProvider } from "./context/AuthProvider.jsx";
+
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+import DashboardPage from "./pages/DashboardPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 import "./App.css";
 
 function App() {
-  const [status, setStatus] = useState(null);
-  const { execute, loading, error } = useAsync();
-
-  async function checkConnection() {
-    setStatus(null);
-
-    try {
-      const data = await execute(healthApi.check);
-      setStatus(data.status);
-    } catch {
-      // Error is managed by useAsync.
-    }
-  }
-
   return (
-    <main>
-      <h1>Upkeep</h1>
+    <AuthProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/login" element={<LoginPage />} />
 
-      <button onClick={checkConnection} disabled={loading}>
-        {loading ? "Checking..." : "Check backend connection"}
-      </button>
+          <Route path="/register" element={<RegisterPage />} />
 
-      {status && <p>Backend status: {status}</p>}
+          <Route element={<ProtectedRoute />}>
+            <Route index element={<DashboardPage />} />
+          </Route>
 
-      {error && <p role="alert">{error}</p>}
-    </main>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }
 
