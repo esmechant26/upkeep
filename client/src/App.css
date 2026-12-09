@@ -384,6 +384,19 @@
   font-size: var(--text-sm);
 }
 
+.maintenance-meta dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.maintenance-meta dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text);
+}
+
 .maintenance-card .button-group {
   margin-top: var(--space-4);
 }
@@ -465,12 +478,20 @@
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
   gap: var(--space-4);
   margin-top: var(--space-6);
 }
 
+.dashboard-grid > .dashboard-panel:nth-child(3) {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
 .dashboard-panel {
+  min-width: 0;
   padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -500,8 +521,17 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4) 0;
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-task h3 {
+  margin-bottom: var(--space-1);
+}
+
+.dashboard-task p {
+  margin-bottom: 0;
 }
 
 .dashboard-task:hover {
@@ -581,6 +611,17 @@
 /* ========================================
    10. Responsive layout and accessibility
    ======================================== */
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .dashboard-grid > .dashboard-panel:nth-child(3) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
 
 @media (max-width: 600px) {
   .navbar {
