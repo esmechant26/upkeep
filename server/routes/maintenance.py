@@ -1,11 +1,12 @@
-from datetime import date
-
 from flask import Blueprint
 
 from config import db
 from models import MaintenanceRecord
 from utils.auth import login_required
-from utils.maintenance_validation import validate_maintenance
+from utils.maintenance_validation import (
+    validate_maintenance,
+    validate_maintenance_state,
+)
 from utils.ownership import (
     get_owned_asset,
     get_owned_maintenance,
@@ -53,7 +54,6 @@ def get_asset_maintenance(asset_id):
 
     return serialize_records(query), 200
 
-
 @maintenance_bp.post("/assets/<int:asset_id>/maintenance")
 @login_required
 def create_maintenance(asset_id):
@@ -64,24 +64,9 @@ def create_maintenance(asset_id):
 
     try:
         fields = validate_maintenance(get_json_body())
+        fields = validate_maintenance_state(fields)
     except ValueError as error:
         return error_response(str(error))
-
-    status = fields.get("status", "scheduled")
-
-    if status == "pending":
-        return error_response(
-            "Pending status is reserved for AI suggestions."
-        )
-
-    if status == "completed":
-        fields["completed_date"] = (
-            fields.get("completed_date") or date.today()
-        )
-    elif fields.get("completed_date") is not None:
-        return error_response(
-            "Only completed records can have a completion date."
-        )
 
     record = MaintenanceRecord(
         **fields,
@@ -104,3 +89,50 @@ def get_maintenance_record(record_id):
         return error_response("Maintenance record not found.", 404)
 
     return record.to_dict(), 200
+
+@maintenance_bp.patch("/maintenance/<int:record_id>")
+@login_required
+def update_maintenance(record_id):
+    record = get_owned_maintenance(record_id)
+
+    if record is None:
+        return error_response(
+            "Maintenance record not found.", 404
+        )
+
+    try:
+        fields = validate_maintenance(
+            get_json_body(),
+            partial=True,
+        )
+
+        if not fields:
+            return error_response("No valid fields provided.")
+
+        fields = validate_maintenance_state(fields, record)
+
+    except ValueError as error:
+        return error_response(str(error))
+
+    for field, value in fields.items():
+        setattr(record, field, value)
+
+    db.session.commit()
+
+    return record.to_dict(), 200
+
+
+@maintenance_bp.delete("/maintenance/<int:record_id>")
+@login_required
+def delete_maintenance(record_id):
+    record = get_owned_maintenance(record_id)
+
+    if record is None:
+        return error_response(
+            "Maintenance record not found.", 404
+        )
+
+    db.session.delete(record)
+    db.session.commit()
+
+    return "", 204

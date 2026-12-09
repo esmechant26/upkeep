@@ -4,6 +4,7 @@ from utils.validation import (
     parse_money,
     validate_fields
 )
+from datetime import date
 
 
 VALID_STATUSES = ("pending", "scheduled", "completed")
@@ -46,3 +47,34 @@ def validate_maintenance(data, partial=False):
         required=("title",),
         partial=partial,
     )
+
+def validate_maintenance_state(fields, record=None):
+    current_status = record.status if record else "scheduled"
+    current_completed_date = record.completed_date if record else None
+
+    status = fields.get("status", current_status)
+
+    if status == "pending" and (
+        record is None or current_status != "pending"
+    ):
+        raise ValueError(
+            "Pending status is reserved for new AI suggestions."
+        )
+
+    completed_date = fields.get(
+        "completed_date", current_completed_date
+    )
+
+    if status == "completed":
+        fields["completed_date"] = completed_date or date.today()
+
+    else:
+        if fields.get("completed_date") is not None:
+            raise ValueError(
+                "Only completed records can have a completion date."
+            )
+
+        if current_status == "completed":
+            fields["completed_date"] = None
+
+    return fields

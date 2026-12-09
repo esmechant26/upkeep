@@ -101,3 +101,19 @@ def other_maintenance_record(other_asset):
     db.session.commit()
 
     return record
+
+@pytest.fixture
+def ai_suggestion(asset):
+    record = MaintenanceRecord(
+        title="Inspect brake pads",
+        description="Check brake pads for excessive wear.",
+        interval="Every 10,000 miles",
+        status="pending",
+        source="ai",
+        asset_id=asset.id,
+    )
+
+    db.session.add(record)
+    db.session.commit()
+
+    return record
