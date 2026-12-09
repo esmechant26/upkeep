@@ -89,3 +89,110 @@ def test_register_invalid_json(client):
 
     assert response.status_code == 400
     assert "error" in response.get_json()
+
+
+LOGIN_URL = "/api/auth/login"
+LOGOUT_URL = "/api/auth/logout"
+ME_URL = "/api/auth/me"
+
+
+def test_login_success(client, user):
+    response = client.post(
+        LOGIN_URL,
+        json={
+            "username": user.username,
+            "password": "TestPassword123!",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == user.to_dict()
+
+    with client.session_transaction() as session:
+        assert session["user_id"] == user.id
+
+
+def test_login_normalizes_username(client, user):
+    response = client.post(
+        LOGIN_URL,
+        json={
+            "username": "  TESTUSER  ",
+            "password": "TestPassword123!",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["id"] == user.id
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {
+            "username": "testuser",
+            "password": "IncorrectPassword!",
+        },
+        {
+            "username": "nonexistent",
+            "password": "TestPassword123!",
+        },
+        {},
+        {"username": "testuser"},
+        {"username": "testuser", "password": 123},
+        {"username": "testuser", "password": "a" * 73},
+    ],
+)
+def test_login_invalid_credentials(client, user, payload):
+    response = client.post(LOGIN_URL, json=payload)
+
+    assert response.status_code == 401
+    assert response.get_json() == {
+        "error": "Invalid username or password."
+    }
+
+    with client.session_transaction() as session:
+        assert "user_id" not in session
+
+
+def test_current_user(authenticated_client, user):
+    response = authenticated_client.get(ME_URL)
+
+    assert response.status_code == 200
+    assert response.get_json() == user.to_dict()
+
+
+def test_current_user_unauthenticated(client):
+    response = client.get(ME_URL)
+
+    assert response.status_code == 401
+
+
+def test_current_user_stale_session(client):
+    with client.session_transaction() as session:
+        session["user_id"] = 999999
+
+    response = client.get(ME_URL)
+
+    assert response.status_code == 401
+
+    with client.session_transaction() as session:
+        assert "user_id" not in session
+
+
+def test_logout(authenticated_client):
+    response = authenticated_client.post(LOGOUT_URL)
+
+    assert response.status_code == 200
+
+    with authenticated_client.session_transaction() as session:
+        assert "user_id" not in session
+
+    response = authenticated_client.get(ME_URL)
+
+    assert response.status_code == 401
+
+
+def test_logout_unauthenticated(client):
+    response = client.post(LOGOUT_URL)
+
+    assert response.status_code == 200

@@ -51,3 +51,10 @@ def asset(user):
     db.session.commit()
 
     return asset
+
+@pytest.fixture
+def authenticated_client(client, user):
+    with client.session_transaction() as session:
+        session["user_id"] = user.id
+
+    return client
