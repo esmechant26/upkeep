@@ -8,13 +8,13 @@ export default function AssetDetails({ asset }) {
     { label: "Year", value: asset.year },
     {
       label: "Purchase date",
-      value: formatDate(asset.purchase_date),
+      value: asset.purchase_date ? formatDate(asset.purchase_date) : null,
     },
     {
       label: "Purchase price",
-      value: formatCurrency(asset.purchase_price),
+      value: asset.purchase_price != null ? formatCurrency(asset.purchase_price) : null,
     },
-  ];
+  ].filter(({ value }) => value !== null && value !== undefined && value !== "");
 
   return (
     <section className="detail-panel">
@@ -24,20 +24,24 @@ export default function AssetDetails({ asset }) {
         {details.map(({ label, value }) => (
           <div className="detail-field" key={label}>
             <dt>{label}</dt>
-            <dd>{value ?? "Not provided"}</dd>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="detail-text">
-        <h3>Usage</h3>
-        <p>{asset.usage || "No usage information provided."}</p>
-      </div>
+      {asset.usage && (
+        <div className="detail-text">
+          <h3>Usage</h3>
+          <p>{asset.usage}</p>
+        </div>
+      )}
 
-      <div className="detail-text">
-        <h3>Notes</h3>
-        <p>{asset.notes || "No notes added."}</p>
-      </div>
+      {asset.notes && (
+        <div className="detail-text">
+          <h3>Notes</h3>
+          <p>{asset.notes}</p>
+        </div>
+      )}
     </section>
   );
 }

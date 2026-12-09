@@ -5,6 +5,8 @@ import MaintenanceCard from "./MaintenanceCard";
 import Loading from "./Loading";
 import ErrorMessage from "./ErrorMessage";
 import EmptyState from "./EmptyState";
+import RecommendationPanel from "./RecommendationPanel";
+import { Plus } from "lucide-react";
 
 export default function MaintenanceSection({ assetId }) {
   const [showForm, setShowForm] = useState(false);
@@ -107,28 +109,20 @@ export default function MaintenanceSection({ assetId }) {
 
   return (
     <section className="maintenance-section">
+      <RecommendationPanel onGenerate={handleGenerate} generating={generating} disabled={loading || Boolean(error) || busy || showForm} />
+
       <div className="page-header">
         <div>
           <h2>Maintenance</h2>
-
           <p className="muted">Manage scheduled tasks and maintenance history.</p>
         </div>
 
         {!showForm && (
-          <div className="button-group">
-            <button className="button-secondary" onClick={openCreateForm} disabled={loading || Boolean(error) || busy}>
-              Add maintenance
-            </button>
-
-            <button onClick={handleGenerate} disabled={loading || Boolean(error) || busy} aria-busy={generating}>
-              {generating ? "Generating recommendations..." : "Generate AI recommendations"}
-            </button>
-          </div>
+          <button type="button" onClick={openCreateForm} disabled={loading || Boolean(error) || busy}>
+            <Plus size={17} aria-hidden="true" />
+            Add maintenance
+          </button>
         )}
-      </div>
-
-      <div className="ai-notice">
-        <p>AI recommendations use your asset details, usage, and existing maintenance information. Review all suggestions before approving them. Follow the manufacturer's maintenance guidance.</p>
       </div>
 
       {generating && (
