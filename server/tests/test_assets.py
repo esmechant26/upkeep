@@ -7,23 +7,6 @@ from models import User, Asset
 ASSETS_URL = "/api/assets"
 
 
-@pytest.fixture
-def other_asset(app):
-    other_user = User(username="otheruser")
-    other_user.set_password("Password123!")
-
-    asset = Asset(
-        name="Other user's tractor",
-        category="Equipment",
-        user=other_user,
-    )
-
-    db.session.add(other_user)
-    db.session.commit()
-
-    return asset
-
-
 def test_create_asset(authenticated_client, user):
     response = authenticated_client.post(
         ASSETS_URL,

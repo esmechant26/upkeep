@@ -125,3 +125,14 @@ def parse_money(value, field):
 
     except (InvalidOperation, ValueError):
         raise ValueError(f"{field} must be a valid nonnegative amount.")
+
+def validate_fields(data, parsers, required=(), partial=False):
+    validated = {}
+
+    for field, parser in parsers.items():
+        if field in data:
+            validated[field] = parser(data[field])
+        elif not partial and field in required:
+            validated[field] = parser(None)
+
+    return validated

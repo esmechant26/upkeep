@@ -5,6 +5,7 @@ from utils.validation import (
     parse_integer,
     parse_date,
     parse_money,
+    validate_fields
 )
 
 
@@ -39,12 +40,9 @@ ASSET_FIELDS = {
 
 
 def validate_asset(data, partial=False):
-    validated = {}
-
-    for field, parser in ASSET_FIELDS.items():
-        if field in data:
-            validated[field] = parser(data[field])
-        elif not partial and field in ("name", "category"):
-            validated[field] = parser(None)
-
-    return validated
+    return validate_fields(
+        data,
+        ASSET_FIELDS,
+        required=("name", "category"),
+        partial=partial,
+    )

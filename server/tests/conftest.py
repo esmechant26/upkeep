@@ -2,7 +2,7 @@ import pytest
 
 from app import create_app
 from config import db
-from models import User, Asset
+from models import User, Asset, MaintenanceRecord
 
 
 @pytest.fixture
@@ -53,8 +53,51 @@ def asset(user):
     return asset
 
 @pytest.fixture
+def other_asset(app):
+    other_user = User(username="otheruser")
+    other_user.set_password("Password123!")
+
+    asset = Asset(
+        name="Other user's tractor",
+        category="Equipment",
+        user=other_user,
+    )
+
+    db.session.add(other_user)
+    db.session.commit()
+
+    return asset
+
+@pytest.fixture
 def authenticated_client(client, user):
     with client.session_transaction() as session:
         session["user_id"] = user.id
 
     return client
+
+@pytest.fixture
+def maintenance_record(asset):
+    record = MaintenanceRecord(
+        title="Oil change",
+        description="Replace engine oil and filter.",
+        interval="Every 5,000 miles",
+        asset_id=asset.id,
+    )
+
+    db.session.add(record)
+    db.session.commit()
+
+    return record
+
+
+@pytest.fixture
+def other_maintenance_record(other_asset):
+    record = MaintenanceRecord(
+        title="Replace air filter",
+        asset_id=other_asset.id,
+    )
+
+    db.session.add(record)
+    db.session.commit()
+
+    return record
