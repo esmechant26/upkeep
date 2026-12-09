@@ -30,6 +30,7 @@ export default function Navbar() {
             <NavLink to="/" end>
               Dashboard
             </NavLink>
+            <NavLink to="/assets">Assets</NavLink>
 
             <span>{user.username}</span>
 
