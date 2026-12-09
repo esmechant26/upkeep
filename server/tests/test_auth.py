@@ -196,3 +196,31 @@ def test_logout_unauthenticated(client):
     response = client.post(LOGOUT_URL)
 
     assert response.status_code == 200
+
+def test_authentication_lifecycle(client):
+    credentials = {
+        "username": "lifecycle_user",
+        "password": "Password123!",
+    }
+
+    response = client.post(REGISTER_URL, json=credentials)
+    assert response.status_code == 201
+
+    registered_user = response.get_json()
+
+    response = client.get(ME_URL)
+    assert response.status_code == 200
+    assert response.get_json() == registered_user
+
+    response = client.post(LOGOUT_URL)
+    assert response.status_code == 200
+
+    response = client.get(ME_URL)
+    assert response.status_code == 401
+
+    response = client.post(LOGIN_URL, json=credentials)
+    assert response.status_code == 200
+
+    response = client.get(ME_URL)
+    assert response.status_code == 200
+    assert response.get_json() == registered_user

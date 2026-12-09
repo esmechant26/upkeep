@@ -1,9 +1,9 @@
-from flask import Blueprint, session
+from flask import Blueprint, g, session
 from sqlalchemy.exc import IntegrityError
 
 from config import db
 from models import User
-from utils.auth import start_session, get_current_user
+from utils.auth import start_session, login_required
 from utils.responses import error_response
 from utils.validation import (
     get_json_body,
@@ -74,10 +74,6 @@ def logout():
 
 
 @auth_bp.get("/me")
+@login_required
 def me():
-    user = get_current_user()
-
-    if user is None:
-        return error_response("Authentication required.", 401)
-
-    return user.to_dict(), 200
+    return g.current_user.to_dict(), 200

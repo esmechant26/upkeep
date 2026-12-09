@@ -1,7 +1,10 @@
-from flask import session
+from functools import wraps
+
+from flask import g, session
 
 from config import db
 from models import User
+from utils.responses import error_response
 
 
 def start_session(user):
@@ -21,3 +24,18 @@ def get_current_user():
         session.clear()
 
     return user
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        user = get_current_user()
+
+        if user is None:
+            return error_response("Authentication required.", 401)
+
+        g.current_user = user
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
