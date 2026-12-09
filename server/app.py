@@ -1,6 +1,6 @@
 from flask import Flask
 from config import Config, db, migrate, bcrypt
-
+import models
 
 def create_app(test_config=None):
     app = Flask(__name__)
