@@ -1,6 +1,7 @@
 import re
-
 from flask import request
+from datetime import date
+from decimal import Decimal, InvalidOperation
 
 
 def get_json_body():
@@ -40,3 +41,87 @@ def validate_password(password):
         return "Password exceeds the maximum supported length."
 
     return None
+
+def parse_string(value, field, required=False, max_length=None):
+    if value is None:
+        if required:
+            raise ValueError(f"{field} is required.")
+        return None
+
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be a string.")
+
+    value = value.strip()
+
+    if not value:
+        if required:
+            raise ValueError(f"{field} is required.")
+        return None
+
+    if max_length is not None and len(value) > max_length:
+        raise ValueError(
+            f"{field} must not exceed {max_length} characters."
+        )
+
+    return value
+
+
+def parse_integer(value, field, minimum=None, maximum=None):
+    if value is None or value == "":
+        return None
+
+    if isinstance(value, bool):
+        raise ValueError(f"{field} must be an integer.")
+
+    if not isinstance(value, (int, str)):
+        raise ValueError(f"{field} must be an integer.")
+
+    try:
+        value = int(value)
+    except (ValueError, TypeError):
+        raise ValueError(f"{field} must be an integer.")
+
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{field} must be at least {minimum}.")
+
+    if maximum is not None and value > maximum:
+        raise ValueError(f"{field} must not exceed {maximum}.")
+
+    return value
+
+
+def parse_date(value, field):
+    if value is None or value == "":
+        return None
+
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must use YYYY-MM-DD format.")
+
+    try:
+        parsed = date.fromisoformat(value)
+
+        if parsed.isoformat() != value:
+            raise ValueError
+
+        return parsed
+    except ValueError:
+        raise ValueError(f"{field} must use YYYY-MM-DD format.")
+
+
+def parse_money(value, field):
+    if value is None or value == "":
+        return None
+
+    try:
+        amount = Decimal(str(value))
+
+        if not amount.is_finite():
+            raise ValueError
+
+        if amount < 0 or amount > Decimal("99999999.99"):
+            raise ValueError
+
+        return amount.quantize(Decimal("0.01"))
+
+    except (InvalidOperation, ValueError):
+        raise ValueError(f"{field} must be a valid nonnegative amount.")
